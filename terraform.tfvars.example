@@ -1,0 +1,9 @@
+project_id             = "change-this-value-to-your-gcp-project-id"
+region                 = "us-east1"
+zone                   = "us-east1-d"
+instance_name          = "nvidia-gpu-instance"
+vm_type                = "g2-standard-8"
+guest_accelerator_type = "nvidia-l4"
+image                  = "ubuntu-os-cloud/ubuntu-2204-lts"
+disk_size              = 50
+disk_type              = "pd-standard"
