@@ -35,7 +35,12 @@ resource "google_compute_instance" "nvidia_gpu_vm" {
   }
 
   metadata = {
-    startup-script = file("${path.module}/startup.sh")
+    startup-script = templatefile("${path.module}/startup.sh.tmpl", {
+      instance_name      = var.instance_name
+      telegram_bot_token = var.telegram_bot_token
+      telegram_chat_id   = var.telegram_chat_id
+      gradio_server_port = var.facefusion_port
+    })
   }
 
 
