@@ -119,10 +119,10 @@ Edit `terraform.tfvars` to customize:
    ```
 
 10. To execute apply and destroy in non-interactive mode, use:
-   ```sh
-   terraform apply -auto-approve
-   terraform destroy -auto-approve
-   ```
+    ```sh
+    terraform apply -auto-approve
+    terraform destroy -auto-approve
+    ```
 
 ## Variables
 | Variable | Description | Type | Default |
@@ -164,3 +164,41 @@ After deployment, the following outputs are available:
 
 ## Contributing
 Contributions are welcome! Please open an issue or submit a pull request.
+
+## Telegram Notification (Optional)
+
+This project supports sending Telegram notifications about the VM provisioning and setup process. The startup script will log key events to your Telegram chat, including:
+- VM startup and beginning of driver installation
+- Completion of NVIDIA driver and CUDA installation (before reboot)
+- Start of FaceFusion/AI environment setup (Miniconda, CUDA libs, FaceFusion repo)
+- Successful launch of FaceFusion (with web access URL)
+
+To enable this feature:
+
+1. **Create a Telegram Bot**
+   - Talk to [@BotFather](https://t.me/BotFather) in Telegram and create a new bot. Save the token (e.g., `123456789:ABC-DEF1234ghIkl-zyx57W2v1u123ew11`).
+
+2. **Get Your Chat ID**
+   - You can use [@userinfobot](https://t.me/userinfobot) or send a message to your bot and use the Telegram API to get your chat ID.
+   ```bash
+   https://api.telegram.org/bot{token}/getUpdates
+   ```
+
+3. **Configure Variables**
+   - In your `terraform.tfvars` (or via environment variables), set:
+     ```hcl
+     telegram_bot_token = "<your_bot_token>"
+     telegram_chat_id  = "<your_chat_id>"
+     ```
+
+4. **How it works**
+   - The startup script will send a series of log messages to your Telegram chat as the VM is provisioned and configured. Example messages:
+     - `[instance_name] Startup script launched. Installing NVIDIA drivers and CUDA...`
+     - `[instance_name] NVIDIA drivers and CUDA installed. Rebooting now...`
+     - `[instance_name] Starting FaceFusion/AI environment setup (Miniconda, CUDA libs, FaceFusion repo)...`
+     - `[instance_name] FaceFusion has been started and is accessible at http://<external-ip>:7860`
+
+5. **Disable notification**
+   - Leave `telegram_bot_token` or `telegram_chat_id` empty in your variables to skip notification.
+
+---

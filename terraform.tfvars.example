@@ -7,3 +7,5 @@ guest_accelerator_type = "nvidia-l4"
 image                  = "ubuntu-os-cloud/ubuntu-2204-lts"
 disk_size              = 50
 disk_type              = "pd-standard"
+telegram_bot_token     = "123456789:ABC-DEF1234ghIkl-zyx57W2v1u123ew11"
+telegram_chat_id       = "123456789"

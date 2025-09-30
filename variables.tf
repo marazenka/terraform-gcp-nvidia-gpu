@@ -48,3 +48,15 @@ variable "facefusion_port" {
   type        = string
   default     = "7860"
 }
+
+variable "telegram_bot_token" {
+  type        = string
+  description = "Telegram Bot Token"
+  default     = ""
+}
+
+variable "telegram_chat_id" {
+  type        = string
+  description = "Telegram Chat ID"
+  default     = ""
+}

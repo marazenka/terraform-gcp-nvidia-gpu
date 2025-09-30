@@ -5,6 +5,8 @@ set -e
 exec > >(tee -a /var/log/gpu-install.log)
 exec 2>&1
 
+INSTANCE_NAME="${instance_name}"
+
 # Function to start FaceFusion
 start_facefusion() {
     echo "Starting FaceFusion..."
@@ -15,6 +17,21 @@ start_facefusion() {
     export GRADIO_SERVER_PORT=7860
     cd $HOME/facefusion
     nohup python facefusion.py run --open-browser > /var/log/facefusion.log 2>&1 &
+
+    send_telegram "[$INSTANCE_NAME] FaceFusion has been started and is accessible at http://$(curl -s ifconfig.me):${gradio_server_port}"
+}
+
+# Function to send Telegram notification
+send_telegram() {
+    TELEGRAM_TOKEN="${telegram_bot_token}"
+    TELEGRAM_CHAT_ID="${telegram_chat_id}"
+    MSG="$1"
+    if [ -n "$TELEGRAM_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+        curl -s -X POST \
+            "https://api.telegram.org/bot$TELEGRAM_TOKEN/sendMessage" \
+            -d chat_id="$TELEGRAM_CHAT_ID" \
+            -d text="$MSG"
+    fi
 }
 
 # Check if nvidia-smi is installed
@@ -25,6 +42,7 @@ if command -v nvidia-smi &> /dev/null; then
         start_facefusion
         exit 0
     else
+        send_telegram "[$INSTANCE_NAME] Starting FaceFusion/AI environment setup (Miniconda, CUDA libs, FaceFusion repo)..."
         echo "Nvidia drivers are installed, but Miniconda is missing. Installing FF..."
         apt-get update
         apt-get -y install git-all ffmpeg curl
@@ -67,6 +85,9 @@ fi
 # Installing NVIDIA drivers
 ################################
 
+# Notify: VM started, driver installation begins
+send_telegram "[$INSTANCE_NAME] Startup script launched. Installing NVIDIA drivers and CUDA..."
+
 # Executing only once to install NVIDIA drivers and CUDA
 echo "Installing NVIDIA drivers..."
 
@@ -87,6 +108,9 @@ apt-get install -y cuda-toolkit-12-9
 
 echo "NVIDIA drivers and CUDA installation completed"
 echo "Please reboot the system before running FaceFusion"
+
+# After driver installation, before reboot
+send_telegram "[$INSTANCE_NAME] NVIDIA drivers and CUDA installed. Rebooting now..."
 
 # Delayed reboot
 nohup bash -c 'sleep 10; reboot' &
